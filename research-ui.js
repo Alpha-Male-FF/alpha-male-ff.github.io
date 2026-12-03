@@ -37,6 +37,7 @@ $('#app').addEventListener('keydown',e=>{const p=e.target.closest('[data-dot-nam
 function paintResearch(){if(!$('#app').querySelectorAll)return;for(const target of [$('#app'),$('#playerContent')]){if(!target)continue;target.querySelectorAll('[data-name]').forEach(a=>a.classList.add('identityName'));target.querySelectorAll('td').forEach(td=>{const text=td.textContent.trim();if(/^\+\d/.test(text))td.classList.add('positiveValue');if(/^[-−]\d/.test(text))td.classList.add('negativeValue')})}}
 
 /* Keep phone controls and secondary statistics within reach after every tool render. */
+let phoneCalcView=0;
 function enhancePhoneResearch(){
  if(typeof document.createElement!=='function')return;
  const app=$('#app');window.AMFLPhoneTables?.enhance(app);
@@ -44,7 +45,7 @@ function enhancePhoneResearch(){
  const sides=[...app.querySelectorAll('.calculatorSide')];
  if(sides.length===2&&!app.querySelector('.phoneCalculatorTabs')){
  const tabs=document.createElement('div');tabs.className='phoneCalculatorTabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Trade teams');
- sides.forEach((side,i)=>{side.id='phone-calculator-'+i;side.classList.toggle('phoneActiveSide',i===0);const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls',side.id);b.setAttribute('aria-selected',String(i===0));b.textContent=i===0?'Team A':'Team B';b.onclick=()=>{sides.forEach((s,j)=>s.classList.toggle('phoneActiveSide',i===j));tabs.querySelectorAll('button').forEach((t,j)=>t.setAttribute('aria-selected',String(i===j)))};tabs.append(b)});sides[0].parentElement.before(tabs);
+ sides.forEach((side,i)=>{side.id='phone-calculator-'+i;side.classList.toggle('phoneActiveSide',i===phoneCalcView);const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls',side.id);b.setAttribute('aria-selected',String(i===phoneCalcView));b.textContent=i===0?'Team A':'Team B';b.onclick=()=>{phoneCalcView=i;app.querySelector('#tradeResult')?.classList.remove('phoneActiveSummary');sides.forEach((s,j)=>s.classList.toggle('phoneActiveSide',i===j));tabs.querySelectorAll('button').forEach((t,j)=>t.setAttribute('aria-selected',String(i===j)))};tabs.append(b)});const summary=document.createElement('button');summary.type='button';summary.textContent='Summary';summary.setAttribute('role','tab');summary.setAttribute('aria-controls','tradeResult');summary.setAttribute('aria-selected',String(phoneCalcView===2));summary.onclick=()=>{phoneCalcView=2;sides.forEach(s=>s.classList.remove('phoneActiveSide'));tabs.querySelectorAll('button').forEach(t=>t.setAttribute('aria-selected',String(t===summary)));app.querySelector('#tradeResult')?.classList.add('phoneActiveSummary')};tabs.append(summary);app.querySelector('#tradeResult')?.classList.toggle('phoneActiveSummary',phoneCalcView===2);sides[0].parentElement.before(tabs);
  }
  for(const panel of app.querySelectorAll('.panel')){
   const note=panel.querySelector(':scope > .note');if(note&&!note.closest('details')&&note.textContent.length>180){const details=document.createElement('details');details.className='phoneExplanation';const summary=document.createElement('summary');summary.textContent='About this view';note.before(details);details.append(summary,note)}
@@ -54,3 +55,5 @@ function enhancePhoneResearch(){
  }
 }
 const originalPaintResearch=paintResearch;paintResearch=function(){originalPaintResearch();enhancePhoneResearch()};
+
+$('#app').addEventListener('click',e=>{if(!e.target.closest('input,button,a')){const row=e.target.closest('.pickrow');const input=row?.querySelector('input[type=checkbox]:not(:disabled)');if(input)input.click()}});
