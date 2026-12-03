@@ -206,3 +206,6 @@ Utilization scatter points support pointer hover, tap/click, keyboard focus, Ent
 
 ### Phone layouts
 `phone.css` and `mobile-ui.js` provide compact navigation, safe-area spacing, chart value disclosures and a seamless Players embed. `responsive-tables.js` retains desktop tables and adds expandable phone cards with ten-row progressive disclosure; `AMFLPhoneTables.enhance(root)` also supports the Research shadow root. `research-phone.css` is included by `scripts/build_research.py` and supplies touch controls, stacked charts/rosters and Team A/B calculator tabs. Rebuild Research after changing its sources. Phone layout breakpoint: 900px.
+
+### Mobile reading flow
+Home uses a phone-specific league feed with linked championship and wins lists; desktop retains its detailed dashboard. `reading-flow.css` defines shared list rows, typography and spacing, including Research. `responsive-tables.js` builds synchronized phone list presentations from live table cells, forwarding profile actions to their original controls and retaining every statistic in expandable details. Research context filters collapse on phones. Rebuild with `python scripts/build_research.py`.

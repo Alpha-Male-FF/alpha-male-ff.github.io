@@ -28,7 +28,7 @@ function card(x,kind){
  return '<div class="panel"><div class="panelhead">🏈 '+label(kind)+' · Week '+x.week+'</div><div class="panelbody"><h3 style="margin:0 0 10px">'+label(x.a)+' vs '+label(x.b)+'</h3><p class="muted small">Current records: '+label(x.a)+' '+label(why.recordA)+' · '+label(x.b)+' '+label(why.recordB)+'</p>'+bars+'<p class="muted small">'+(valid?'Season scoring pace differs by '+gap+' points per game. These are actual season averages, not projected matchup scores.':'Current scoring averages unavailable.')+'</p><p><strong>'+label(why.head)+'</strong> '+label(why.stakes)+'</p></div></div>';
 }
 const originalHome=home;
-home=function(){const next=(snapshot()?.completed_weeks||[]).reduce((a,x)=>Math.max(a,+x.week||0),0)+1;return (ready?card(topGame(next),'Game of the Week'):'<div class="panel"><div class="panelbody muted">Game of the Week · Loading scheduled matchups…</div></div>')+originalHome()};
+home=function(){const next=(snapshot()?.completed_weeks||[]).reduce((a,x)=>Math.max(a,+x.week||0),0)+1;const spotlight=ready?card(topGame(next),'Game of the Week'):'<div class="panel"><div class="panelbody muted">Game of the Week · Loading scheduled matchups…</div></div>',markup=originalHome();return markup.includes('homePhone')?markup.replace('<section class="feedChampion">',spotlight+'<section class="feedChampion">').replace('<div class="homeDesktop">','<div class="homeDesktop">'+spotlight):spotlight+markup};
 const originalShow=showManager;
 showManager=function(manager){
  originalShow(manager);

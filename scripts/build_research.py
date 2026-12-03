@@ -2,7 +2,7 @@
 """Build the Research custom element from its plain JavaScript sources; no framework/runtime dependencies."""
 import pathlib,re,json
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-VERSION='20261203-mobile3'
+VERSION='20261203-flow1'
 template=(ROOT/'research-template.html').read_text()
 markup=re.search(r'<main>(.*?)</main>',template,re.S).group(1)+re.search(r'<dialog.*?</dialog>',template,re.S).group(0)
 markup='<div class="research-shell"><main>'+markup.split('<dialog')[0]+'</main><dialog'+markup.split('<dialog',1)[1]+'</div>'
@@ -41,6 +41,7 @@ css+='''
 css+='\n'+(ROOT/'research-responsive.css').read_text()
 css+='\n'+(ROOT/'research-color.css').read_text()
 css+='\n'+(ROOT/'research-phone.css').read_text()
+css+='\n'+(ROOT/'reading-flow.css').read_text()
 (ROOT/'research.css').write_text(css)
 (ROOT/'analytics.html').write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/#research"><title>AMFL Research</title></head><body><p><a href="/#research">Open Research in the AMFL website</a></p><script>location.replace("/#research")</script></body></html>\n')
 print('Built research.js and research.css')

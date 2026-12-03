@@ -7,6 +7,8 @@ const researchGroups=[
 ];
 function researchGroupFor(tool){return researchGroups.find(g=>g.tools.includes(tool))||researchGroups[0]}
 function setupResearchNavigation(root,navigate){
+ const controls=root.querySelector('.controls');
+ if(controls&&!root.querySelector('.researchContext')){const context=document.createElement('details');context.className='researchContext';const summary=document.createElement('summary');summary.textContent='Your league view';context.append(summary);controls.before(context);context.append(controls);const media=matchMedia('(max-width:900px)');const sync=()=>context.open=!media.matches;sync();media.addEventListener('change',sync);controls.addEventListener('change',()=>{const year=root.querySelector('#season'),manager=root.querySelector('#manager');summary.textContent=(year?.selectedOptions[0]?.textContent||'Season')+' · '+(manager?.selectedOptions[0]?.textContent.split(' · ')[0]||'Manager')+' · Filters'})}
  const nav=root.querySelector('#labNav'),buttons=[...nav.querySelectorAll('[data-tool]')],labels=new Map(buttons.map(b=>[b.dataset.tool,b.textContent]));
  for(const group of researchGroups)for(const tool of group.tools)nav.append(buttons.find(b=>b.dataset.tool===tool));
  const categories=document.createElement('nav');categories.className='researchCategories';categories.setAttribute('aria-label','Research categories');categories.innerHTML=researchGroups.map(g=>`<button data-research-group="${g.id}" aria-pressed="false" style="--category-color:${g.color}">${g.label}<small>${g.tools.length} tools</small></button>`).join('');nav.before(categories);
