@@ -1,6 +1,7 @@
 /* Compact phone cards, progressive rows and native desktop table sorting. */
 (()=>{
  const controllers=new WeakMap();
+ function readableHead(h){const key=h.replace(/[▼▲]/g,'').trim();return ({W:'Wins',L:'Losses',T:'Ties',PF:'Points for',PA:'Points against','Avg PF':'Points / game','Win %':'Win rate',Diff:'Differential'})[key]||key}
  function copyCell(cell){const node=document.createElement('span');node.className='readingCell';for(const child of cell.childNodes)node.append(child.cloneNode(true));const originals=[...cell.querySelectorAll('a,button')];node.querySelectorAll('a,button').forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();originals[i]?.click()}));return node}
  function readingList(t,state,rows,heads,identity){
  const signature=rows.map(r=>[...r.cells].filter(c=>!c.classList.contains('phoneRowAction')).map(c=>c.innerHTML).join('|')).join(';;')+'@'+state.limit;
@@ -10,12 +11,12 @@
  for(const [ri,r] of rows.entries()){if(ri>=state.limit)break;const cells=[...r.cells].filter(c=>!c.classList.contains('phoneRowAction'));if(!cells.length)continue;
  const item=document.createElement('article');item.className='readingRow';item.setAttribute('role','listitem');
  if(cells.length!==heads.length||cells.some(c=>c.colSpan>1)){item.textContent=r.textContent;frag.append(item);continue}
- const score=heads.findIndex((h,i)=>i!==identity&&/^(titles|w$|wins|record|pf|points|score|rating|elo|projected|recent weekly pts|average|avg|rank|seed|finish)/i.test(h));const metric=score>=0?score:heads.findIndex((h,i)=>i!==identity);
+ const score=heads.findIndex((h,i)=>i!==identity&&/^(titles|w$|wins|record|pf|points|score|rating|elo|projected|recent weekly pts|average|avg|rank|seed|finish)/i.test(h.replace(/[▼▲]/g,'').trim()));const metric=score>=0?score:heads.findIndex((h,i)=>i!==identity);
  const top=document.createElement('div');top.className='readingRowTop';const name=document.createElement('div');name.className='readingIdentity';name.append(copyCell(cells[identity]));top.append(name);
- if(metric>=0){const value=document.createElement('div');value.className='readingMetric';value.append(copyCell(cells[metric]));const label=document.createElement('small');label.textContent=heads[metric].replace(/[▼▲]/g,'').trim();value.append(label);top.append(value)}item.append(top);
+ if(metric>=0){const value=document.createElement('div');value.className='readingMetric';value.append(copyCell(cells[metric]));const label=document.createElement('small');label.textContent=readableHead(heads[metric]);value.append(label);top.append(value)}item.append(top);
  const remaining=heads.map((h,i)=>i).filter(i=>i!==identity&&i!==metric&&!/^(rank|#|t|ties)$/i.test(heads[i]));
- const meta=document.createElement('div');meta.className='readingMeta';for(const i of remaining.slice(0,2)){const part=document.createElement('span');part.append(heads[i]+': ',copyCell(cells[i]));meta.append(part)}if(meta.childNodes.length)item.append(meta);
- if(remaining.length>2){const d=document.createElement('details');d.className='readingDetails';const sum=document.createElement('summary');sum.textContent='All stats';d.append(sum);const dl=document.createElement('dl');heads.forEach((h,i)=>{const dt=document.createElement('dt');dt.textContent=h.replace(/[▼▲]/g,'').trim();const dd=document.createElement('dd');dd.append(copyCell(cells[i]));dl.append(dt,dd)});d.append(dl);item.append(d)}frag.append(item)
+ const meta=document.createElement('div');meta.className='readingMeta';for(const i of remaining.slice(0,2)){const part=document.createElement('span');part.append(readableHead(heads[i])+': ',copyCell(cells[i]));meta.append(part)}if(meta.childNodes.length)item.append(meta);
+ if(remaining.length>2){const d=document.createElement('details');d.className='readingDetails';const sum=document.createElement('summary');sum.textContent='All stats';d.append(sum);const dl=document.createElement('dl');heads.forEach((h,i)=>{const dt=document.createElement('dt');dt.textContent=readableHead(h);const dd=document.createElement('dd');dd.append(copyCell(cells[i]));dl.append(dt,dd)});d.append(dl);item.append(d)}frag.append(item)
  }state.list.replaceChildren(frag);
  }
 
