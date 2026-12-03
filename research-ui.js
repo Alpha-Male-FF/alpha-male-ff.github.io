@@ -35,3 +35,22 @@ $('#app').addEventListener('focusin',e=>{const p=e.target.closest('[data-dot-nam
 $('#app').addEventListener('click',e=>{const p=e.target.closest('[data-dot-name]');if(p)inspectDot(p,true)});
 $('#app').addEventListener('keydown',e=>{const p=e.target.closest('[data-dot-name]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();inspectDot(p,true)}if(e.key==='Escape'){const panel=e.target.closest('.scatterPanel');if(panel){panel.querySelector('.scatterTooltip').hidden=true;delete panel.dataset.pinned;panel.querySelectorAll('.dotPicked').forEach(p=>{p.classList.remove('dotPicked');p.setAttribute('aria-pressed','false')})}}});
 function paintResearch(){if(!$('#app').querySelectorAll)return;for(const target of [$('#app'),$('#playerContent')]){if(!target)continue;target.querySelectorAll('[data-name]').forEach(a=>a.classList.add('identityName'));target.querySelectorAll('td').forEach(td=>{const text=td.textContent.trim();if(/^\+\d/.test(text))td.classList.add('positiveValue');if(/^[-−]\d/.test(text))td.classList.add('negativeValue')})}}
+
+/* Keep phone controls and secondary statistics within reach after every tool render. */
+function enhancePhoneResearch(){
+ if(typeof document.createElement!=='function')return;
+ const app=$('#app');window.AMFLPhoneTables?.enhance(app);
+ if(!app.dataset.phoneObserve){app.dataset.phoneObserve='true';let pending=false;new MutationObserver(()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;window.AMFLPhoneTables?.enhance(app)})}}).observe(app,{childList:true,subtree:true})}
+ const sides=[...app.querySelectorAll('.calculatorSide')];
+ if(sides.length===2&&!app.querySelector('.phoneCalculatorTabs')){
+ const tabs=document.createElement('div');tabs.className='phoneCalculatorTabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Trade teams');
+ sides.forEach((side,i)=>{side.id='phone-calculator-'+i;side.classList.toggle('phoneActiveSide',i===0);const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-controls',side.id);b.setAttribute('aria-selected',String(i===0));b.textContent=i===0?'Team A':'Team B';b.onclick=()=>{sides.forEach((s,j)=>s.classList.toggle('phoneActiveSide',i===j));tabs.querySelectorAll('button').forEach((t,j)=>t.setAttribute('aria-selected',String(i===j)))};tabs.append(b)});sides[0].parentElement.before(tabs);
+ }
+ for(const panel of app.querySelectorAll('.panel')){
+  const note=panel.querySelector(':scope > .note');if(note&&!note.closest('details')&&note.textContent.length>180){const details=document.createElement('details');details.className='phoneExplanation';const summary=document.createElement('summary');summary.textContent='About this view';note.before(details);details.append(summary,note)}
+ }
+ for(const chart of app.querySelectorAll('svg.linechart,svg.advancedchart')){
+  if(chart.dataset.phoneReady)continue;chart.dataset.phoneReady='true';const values=[...chart.querySelectorAll('title')].map(x=>x.textContent).filter(Boolean);if(values.length){const d=document.createElement('details');d.className='phoneChartData';const summary=document.createElement('summary');summary.textContent='Read chart values';d.append(summary);for(const value of values){const p=document.createElement('p');p.textContent=value;d.append(p)}chart.after(d)}
+ }
+}
+const originalPaintResearch=paintResearch;paintResearch=function(){originalPaintResearch();enhancePhoneResearch()};

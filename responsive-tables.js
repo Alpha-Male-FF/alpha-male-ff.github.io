@@ -1,2 +1,19 @@
-/* Label responsive stat cards without changing desktop table semantics or sort controls. */
-(()=>{let queued=false;function label(){queued=false;for(const t of document.querySelectorAll('table')){const ths=[...t.querySelectorAll('thead th')],heads=ths.map(x=>x.textContent.trim());if(ths.some(th=>th.querySelector('button')||th.getAttribute('role')==='button')&&!t.dataset.mobileSort){t.dataset.mobileSort='true';const label=document.createElement('label');label.className='mobileTableSort';label.textContent='Sort this table ';const select=document.createElement('select');select.setAttribute('aria-label','Sort table by');const blank=document.createElement('option');blank.textContent='Choose column…';blank.value='';select.append(blank);heads.forEach((h,i)=>{const o=document.createElement('option');o.value=i;o.textContent=h;select.append(o)});select.onchange=()=>{if(select.value!=='')(ths[+select.value].querySelector('button')||ths[+select.value]).click()};label.append(select);t.before(label)}for(const r of t.querySelectorAll('tbody tr'))[...r.cells].forEach((c,i)=>{const v=heads[i]||'Value';if(c.dataset.label!==v)c.dataset.label=v})}}new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(label)}}).observe(document.body,{childList:true,subtree:true});label()})();
+/* Compact phone cards, progressive rows and native desktop table sorting. */
+(()=>{
+ const controllers=new WeakMap();
+ function enhance(root=document){for(const t of root.querySelectorAll('table')){
+ const ths=[...t.querySelectorAll('thead th')],heads=ths.map(x=>x.textContent.trim());if(!heads.length)continue;
+ let state=controllers.get(t);if(!state){state={limit:10};controllers.set(t,state);
+ if(ths.some(th=>th.querySelector('button')||th.getAttribute('role')==='button')&&!t.dataset.mobileSort){t.dataset.mobileSort='true';const label=document.createElement('label');label.className='mobileTableSort';label.textContent='Sort by';const select=document.createElement('select');select.setAttribute('aria-label','Sort table by');select.append(new Option('Choose column…',''));heads.forEach((h,i)=>select.append(new Option(h,String(i))));select.onchange=()=>{if(select.value!=='')(ths[+select.value].querySelector('button')||ths[+select.value]).click()};label.append(select);t.before(label)}
+ const more=document.createElement('button');more.className='phoneMoreRows';more.type='button';more.onclick=()=>{state.limit+=10;enhance(root)};t.after(more);state.more=more;
+ }
+ const rows=[...t.querySelectorAll('tbody tr')];let identity=heads.findIndex(h=>/^(manager|team|player|owner|matchup)\b/i.test(h));if(identity<0)identity=0;
+ for(const [ri,r] of rows.entries()){
+ r.classList.toggle('phoneRowHidden',ri>=state.limit);const cells=[...r.cells].filter(c=>!c.classList.contains('phoneRowAction'));if(cells.length<2||cells.some(c=>c.colSpan>1))continue;
+ cells.forEach((c,i)=>{if(c.dataset.label!==heads[i])c.dataset.label=heads[i]||'Value';c.classList.toggle('phoneIdentity',i===identity);c.classList.toggle('phoneSecondary',i!==identity&&i>3)});
+ if(cells.length>5&&!r.querySelector('.phoneRowDetails')){const b=document.createElement('button');b.type='button';b.className='phoneRowDetails';b.textContent='More stats +';b.setAttribute('aria-expanded','false');b.onclick=()=>{const open=r.classList.toggle('phoneExpanded');b.textContent=open?'Fewer stats −':'More stats +';b.setAttribute('aria-expanded',String(open))};const cell=document.createElement('td');cell.className='phoneRowAction';cell.append(b);r.append(cell)}
+ }
+ state.more.hidden=rows.length<=state.limit;const text='Show '+Math.min(10,rows.length-state.limit)+' more · '+Math.min(state.limit,rows.length)+' of '+rows.length;if(state.more.textContent!==text)state.more.textContent=text;
+ }}
+ window.AMFLPhoneTables={enhance};let queued=false;new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;enhance()})}}).observe(document.body,{childList:true,subtree:true});enhance();
+})();
