@@ -4,3 +4,5 @@ html{font-size:16px;-webkit-text-size-adjust:100%}body,:host,.research-shell{fon
 }
 @media(max-width:900px){.readingRowTop{display:block}.readingMetric{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 12px;max-width:100%;text-align:left;margin-top:12px}.readingMetric>small{display:inline;font-size:14px;max-width:none}.readingMetric>.readingCell{display:inline}.readingMeta>span{line-height:1.65}.hqTeamIdentity .hqTeamFull{white-space:normal!important;overflow:visible;text-overflow:clip}.feedRankIdentity{overflow-wrap:break-word}.feedRankScore{flex-shrink:0}.research-shell main:has(.hqHeader){padding:0!important}}
 @media(max-width:900px){body[data-page]>main{padding:0!important;max-width:none!important;width:100%!important;margin:0!important}}
+
+@media(max-width:900px){.slotBarRow{grid-template-columns:42px minmax(0,1fr) auto!important;gap:12px}.slotBarRow>.slotName{grid-column:1;grid-row:1}.slotBarRow>.slotPlayer{grid-column:2/-1;grid-row:1}.slotBarRow>.rosterTrack{grid-column:1/-1;grid-row:2;width:100%}.slotBarRow>strong{grid-column:2;grid-row:3;text-align:left}.slotBarRow>small{grid-column:3;grid-row:3;text-align:right;white-space:nowrap}}
