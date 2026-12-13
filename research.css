@@ -84,3 +84,5 @@ html{font-size:16px;-webkit-text-size-adjust:100%}body,:host,.research-shell{fon
 @media(max-width:900px){body[data-page]>main{padding:0!important;max-width:none!important;width:100%!important;margin:0!important}}
 
 @media(max-width:900px){.slotBarRow{grid-template-columns:42px minmax(0,1fr) auto!important;gap:12px}.slotBarRow>.slotName{grid-column:1;grid-row:1}.slotBarRow>.slotPlayer{grid-column:2/-1;grid-row:1}.slotBarRow>.rosterTrack{grid-column:1/-1;grid-row:2;width:100%}.slotBarRow>strong{grid-column:2;grid-row:3;text-align:left}.slotBarRow>small{grid-column:3;grid-row:3;text-align:right;white-space:nowrap}}
+
+@media(max-width:900px){.rosterBarCard>summary>.rosterRank{grid-column:1;grid-row:1}.rosterBarCard>summary>.rosterIdentity{grid-column:2;grid-row:1}.rosterBarCard>summary>.rosterScore{grid-column:2;grid-row:2}.rosterBarCard>summary>.summaryTrack{grid-column:1/-1;grid-row:3}.rosterBarCard>summary>.rosterSubline{grid-column:1/-1;grid-row:4}}
